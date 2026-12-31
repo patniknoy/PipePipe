@@ -2,9 +2,12 @@
 > **This is an unofficial, modified version of [PipePipe](https://github.com/InfinityLoop1308/PipePipe).**
 > It is not made, endorsed or supported by the PipePipe developers. Please don't report problems with this version to them. The download badges and donation links below belong to the original project.
 >
+> **Version: 5.7.1-zoom.1** (based on original PipePipe **5.7.1**, build **1** of this fork)
+>
 > **Changes, 31 December 2026:**
 > - Pinch to zoom also works in the normal portrait view, not only in fullscreen. Drag to move around, double-tap to reset.
 > - The debug build is named "PipePipe Portrait Zoom" and has its own app ID, so it installs next to the original.
+> - APK files are named `PipePipe-PortraitZoom_<original version>-zoom.<build>_<CPU type>-debug.apk`.
 >
 > The changed code is in the [`portrait-zoom` branch of PipePipeClient](https://github.com/patniknoy/PipePipeClient/tree/portrait-zoom). PipePipeExtractor is used unmodified.
 >
