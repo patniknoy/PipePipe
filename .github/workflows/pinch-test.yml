@@ -1,0 +1,39 @@
+name: Pinch test
+on:
+  push:
+    branches: [pinch-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --depth 1 PipePipeClient PipePipeExtractor && bash .github/mod/apply.sh
+      - uses: actions/setup-java@v4
+        with: {java-version: 25, distribution: temurin, cache: gradle}
+      - name: Build app and test
+        run: |
+          cd PipePipeClient
+          rm -rf app/src/androidTest/java
+          mkdir -p app/src/androidTest/java/org/schabi/newpipe/player
+          cp ../.github/pinch-test/PinchPortraitTest.java app/src/androidTest/java/org/schabi/newpipe/player/
+          ./gradlew assembleDebug assembleDebugAndroidTest -DskipFormatKtlint 2>&1 | tee ../build.txt; exit ${PIPESTATUS[0]}
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/pinch-test/run.sh
+      - name: Save the results on their own branch
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r results/. /tmp/r/ 2>/dev/null; grep -E "error:|e: |FAILED|BUILD" build.txt | head -60 > /tmp/r/build.txt
+          cd /tmp/r && git init -q -b pinch-test-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Results of $GITHUB_SHA" && git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" pinch-test-results
