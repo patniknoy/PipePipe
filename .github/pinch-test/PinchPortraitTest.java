@@ -202,7 +202,7 @@ public final class PinchPortraitTest {
 
     private void reset() {
         inst.runOnMainSync(() -> PlayerHolder.getInstance().getPlayer()
-                .gestureController.resetPinchZoom());
+                .getGestureController().resetPinchZoom());
         SystemClock.sleep(300);
     }
 
