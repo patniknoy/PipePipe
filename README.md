@@ -1,3 +1,15 @@
+> [!IMPORTANT]
+> **This is an unofficial, modified version of [PipePipe](https://github.com/InfinityLoop1308/PipePipe).**
+> It is not made, endorsed or supported by the PipePipe developers. Please don't report problems with this version to them. The download badges and donation links below belong to the original project.
+>
+> **Changes, 31 December 2026:**
+> - Pinch to zoom also works in the normal portrait view, not only in fullscreen. Drag to move around, double-tap to reset.
+> - The debug build is named "PipePipe Portrait Zoom" and has its own app ID, so it installs next to the original.
+>
+> The changed code is in the [`portrait-zoom` branch of PipePipeClient](https://github.com/patniknoy/PipePipeClient/tree/portrait-zoom). PipePipeExtractor is used unmodified.
+>
+> **License:** GNU GPL v3, the same as the original. See [LICENSE](LICENSE). There is no warranty. Copyright in the original code stays with the PipePipe and NewPipe authors.
+
 <hr>
 <p align="center"><img src="assets/logo.png" width="150"></p> 
 <h2 align="center"><b>PipePipe</b></h2>
