@@ -15,10 +15,52 @@ index 77cbe07c95aa5b1467f8bcb9176d536de3cd0d48..bdbfdd46b8092ca88e29a8d85e8e9df2
          if (compareVersions(currentVersion, newVersion) >= 0) {
              if (isManual) {
 diff --git a/app/src/main/java/org/schabi/newpipe/player/PlayerGestureController.kt b/app/src/main/java/org/schabi/newpipe/player/PlayerGestureController.kt
-index 561f99e2c46d99a5c215214a21a981594e2238d3..39fab9f705ca9d3744cd4daa26038fa39a16f2dc 100644
+index 561f99e2c46d99a5c215214a21a981594e2238d3..492c848e54a3093f898361ec173a40677ae40ceb 100644
 --- a/app/src/main/java/org/schabi/newpipe/player/PlayerGestureController.kt
 +++ b/app/src/main/java/org/schabi/newpipe/player/PlayerGestureController.kt
-@@ -230,7 +230,7 @@ class PlayerGestureController(private val player: Player) {
+@@ -3,6 +3,7 @@ package org.schabi.newpipe.player
+ import android.util.Log
+ import android.view.KeyEvent
+ import android.view.View
++import android.view.ViewGroup
+ import android.widget.ImageView
+ import android.widget.ProgressBar
+ import android.widget.RelativeLayout
+@@ -99,6 +100,33 @@ class PlayerGestureController(private val player: Player) {
+         gestureListenerInternal = PlayerGestureListener(player, player.service)
+         gestureDetectorInternal = GestureDetectorCompat(player.context, gestureListenerInternal)
+         binding.root.setOnTouchListener(gestureListenerInternal)
++        binding.root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
++            private val unsplitParents = mutableListOf<ViewGroup>()
++
++            /**
++             * The player above the page is small: when one finger is on it and the other lands
++             * next to it, send both to the player. Android decides this when the first finger
++             * goes down, so it has to be set up before.
++             */
++            override fun onViewAttachedToWindow(v: View) {
++                var parent = v.parent
++                while (parent is ViewGroup) {
++                    if (parent.isMotionEventSplittingEnabled) {
++                        parent.isMotionEventSplittingEnabled = false
++                        unsplitParents.add(parent)
++                    }
++                    if (parent.id == R.id.fragment_player_holder) {
++                        break
++                    }
++                    parent = parent.parent
++                }
++            }
++
++            override fun onViewDetachedFromWindow(v: View) {
++                unsplitParents.forEach { it.isMotionEventSplittingEnabled = true }
++                unsplitParents.clear()
++            }
++        })
+         binding.root.addOnLayoutChangeListener { v, l, t, r, b, ol, ot, or, ob ->
+             onLayoutChange(v, l, t, r, b, ol, ot, or, ob)
+         }
+@@ -230,7 +258,7 @@ class PlayerGestureController(private val player: Player) {
      //region Pinch to zoom
  
      val isPinchToZoomEnabled: Boolean
@@ -41,10 +83,68 @@ index 9c8b67f946d9a5ec7f6d463323282a3001f371ae..1840fb7055ab9eb618bd440e390bb442
          if (!isFullscreen) {
              player.controlsVisibilityController.setLocked(false)
 diff --git a/app/src/main/java/org/schabi/newpipe/player/event/BasePlayerGestureListener.kt b/app/src/main/java/org/schabi/newpipe/player/event/BasePlayerGestureListener.kt
-index 8466955b1c35ec3040bee5327eeefe832b3fa9d7..b16d1a488d2e34cbe1112073dacd44d8d61e85f8 100644
+index 8466955b1c35ec3040bee5327eeefe832b3fa9d7..cdab0662c5b367571803222d63ad1d00de459aef 100644
 --- a/app/src/main/java/org/schabi/newpipe/player/event/BasePlayerGestureListener.kt
 +++ b/app/src/main/java/org/schabi/newpipe/player/event/BasePlayerGestureListener.kt
-@@ -148,6 +148,13 @@ abstract class BasePlayerGestureListener(
+@@ -95,6 +95,10 @@ abstract class BasePlayerGestureListener(
+     private var isMovingInPopup = false
+     private var isResizing = false
+ 
++    // [main, outside fullscreen] distance between the fingers, 0 when it has to be measured anew
++    private var pinchSpan = 0f
++    private val pinchSlop = ViewConfiguration.get(service).scaledTouchSlop.toFloat()
++
+     private val tossFlingVelocity = PlayerHelper.getTossFlingVelocity()
+ 
+     // [popup] initial coordinates and distance between fingers
+@@ -135,6 +139,46 @@ abstract class BasePlayerGestureListener(
+     private var mainStreamDownY = 0f
+     private var mainStreamDownPortion = DisplayPortion.MIDDLE
+ 
++    /**
++     * Pinch detection for the small player above the page. [ScaleGestureDetector] ignores fingers
++     * that are less than 27 mm apart, which is most of the height of that player.
++     */
++    private fun onPinchOutsideFullscreen(event: MotionEvent) {
++        when (event.actionMasked) {
++            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> pinchSpan = 0f
++            MotionEvent.ACTION_POINTER_UP -> {
++                pinchSpan = 0f
++                if (event.pointerCount == 2 && isPinchingInMain) {
++                    gestureController.onPinchZoomEnd()
++                    isPinchingInMain = false
++                }
++            }
++            MotionEvent.ACTION_MOVE -> {
++                if (event.pointerCount < 2) {
++                    return
++                }
++                val span = hypot(event.getX(0) - event.getX(1), event.getY(0) - event.getY(1))
++                    .coerceAtLeast(pinchSlop)
++                val focusX = (event.getX(0) + event.getX(1)) / 2
++                val focusY = (event.getY(0) + event.getY(1)) / 2
++                if (pinchSpan == 0f) {
++                    pinchSpan = span
++                    if (isPinchingInMain) {
++                        // A third finger came or went: go on from the new position.
++                        gestureController.onPinchZoomStart(focusX, focusY)
++                    }
++                } else if (isPinchingInMain) {
++                    gestureController.onPinchZoom(span / pinchSpan, focusX, focusY)
++                    pinchSpan = span
++                } else if (abs(span - pinchSpan) > pinchSlop) {
++                    isPinchingInMain = true
++                    pinchSpan = span
++                    gestureController.onPinchZoomStart(focusX, focusY)
++                }
++            }
++        }
++    }
++
+     private fun onTouchInMain(v: View, event: MotionEvent): Boolean {
+         if (gestureController.isPinchToZoomEnabled &&
+             event.actionMasked == MotionEvent.ACTION_POINTER_DOWN
+@@ -148,9 +192,20 @@ abstract class BasePlayerGestureListener(
              if (gestureController.longPressSpeedingEnabled) {
                  stopLongPressSpeeding()
              }
@@ -57,8 +157,16 @@ index 8466955b1c35ec3040bee5327eeefe832b3fa9d7..b16d1a488d2e34cbe1112073dacd44d8
 +            }
          }
          if (gestureController.isPinchToZoomEnabled) {
-             scaleGestureDetector.onTouchEvent(event)
-@@ -174,6 +181,7 @@ abstract class BasePlayerGestureListener(
+-            scaleGestureDetector.onTouchEvent(event)
++            if (player.isFullscreen) {
++                scaleGestureDetector.onTouchEvent(event)
++            } else {
++                onPinchOutsideFullscreen(event)
++            }
+         }
+         if (!isPinchingInMain && !suppressMainGestureUntilUp && event.pointerCount == 1) {
+             gestureController.gestureDetector.onTouchEvent(event)
+@@ -174,6 +229,7 @@ abstract class BasePlayerGestureListener(
                  mainStreamMinimizeInFullscreen =
                      minimizeGestureMode == MinimizeGestureMode.MINIMIZE_GESTURE_FULLSCREEN_AND_NON_FULLSCREEN
                  mainStreamClaimed = player.isFullscreen
@@ -66,7 +174,7 @@ index 8466955b1c35ec3040bee5327eeefe832b3fa9d7..b16d1a488d2e34cbe1112073dacd44d8
                      || gestureController.isFullscreenGestureEnabled
                      || minimizeGestureMode != MinimizeGestureMode.MINIMIZE_GESTURE_NON_FULLSCREEN
                  mainStreamDownX = event.x
-@@ -201,7 +209,10 @@ abstract class BasePlayerGestureListener(
+@@ -201,7 +257,10 @@ abstract class BasePlayerGestureListener(
                              && travelDown >= RELINQUISH_DOWN_TRAVEL_PX
                              && travelDown > abs(event.x - mainStreamDownX)
                      } else {

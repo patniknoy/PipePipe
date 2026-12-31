@@ -5,6 +5,13 @@ Each new version needs its own section here: the build copies it into the GitHub
 
 ⚠️ **Disclaimer: this mod was made with AI (Claude).** It is not guaranteed to work, may contain bugs, and may stop working at any time. Use it at your own risk and back up your data first.
 
+## 5.7.1-zoom.2
+
+Based on the original PipePipe 5.7.1. Tested on a virtual phone (Android 14), not yet on a real one.
+
+- **Fixed:** in the normal portrait view, most pinches did nothing, because Android ignores fingers that are less than about 27 mm apart. Small and up-down pinches now work too.
+- **Fixed:** pinching with one finger next to the video, on the page, now zooms. Before, it could open fullscreen instead.
+
 ## 5.7.1-zoom.1
 
 Based on the original PipePipe 5.7.1.
