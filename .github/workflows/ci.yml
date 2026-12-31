@@ -93,3 +93,26 @@ jobs:
         with:
           name: ${{ matrix.file }}
           path: apks/${{ matrix.file }}
+
+  # Publishes a release for each new version. Does nothing if that version is already released.
+  release:
+    runs-on: ubuntu-latest
+    needs: build-client
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    concurrency: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: all-apks-in-one(intermediates)
+          path: apks
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/publish-release.sh

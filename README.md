@@ -4,6 +4,8 @@
 >
 > **Version: 5.7.1-zoom.1** (based on original PipePipe **5.7.1**, build **1** of this fork)
 >
+> **Download:** [Releases of this fork](https://github.com/patniknoy/PipePipe/releases) · [Changelog](CHANGELOG.md)
+>
 > **Changes, 31 December 2026:**
 > - Pinch to zoom also works in the normal portrait view, not only in fullscreen. Drag to move around, double-tap to reset.
 > - The debug build is named "PipePipe Portrait Zoom" and has its own app ID, so it installs next to the original.
