@@ -11,7 +11,7 @@ version=$(basename "${apks[0]}" | sed -nE 's/^PipePipe-PortraitZoom_([0-9]+\.[0-
 tag="v$version"
 
 if gh release view "$tag" >/dev/null 2>&1; then
-  echo "::notice::$tag is already released. Raise forkBuildNumber in PipePipeClient to publish a new one."
+  echo "::notice::$tag is already released. Raise .github/mod/FORK_BUILD to publish a new one."
   exit 0
 fi
 
@@ -30,6 +30,7 @@ cat > notes.md <<'EOF'
 EOF
 cat changes.md >> notes.md
 
+commit=$(git rev-parse HEAD)
 client=$(git rev-parse HEAD:PipePipeClient)
 extractor=$(git rev-parse HEAD:PipePipeExtractor)
 cat >> notes.md <<EOF
@@ -44,10 +45,10 @@ cat >> notes.md <<EOF
 
 This is an unofficial, modified version of [PipePipe](https://github.com/InfinityLoop1308/PipePipe), licensed under GNU GPL v3, with no warranty. These are debug builds. Source code for this build:
 
-- [PipePipe](https://github.com/$GH_REPO/tree/$GITHUB_SHA)
-- [PipePipeClient](https://github.com/patniknoy/PipePipeClient/tree/$client)
-- [PipePipeExtractor](https://github.com/InfinityLoop1308/PipePipeExtractor/tree/$extractor)
+- [This fork: build files and the zoom change](https://github.com/$GH_REPO/tree/$commit/.github/mod)
+- [Original PipePipeClient](https://github.com/InfinityLoop1308/PipePipeClient/tree/$client), which the zoom change is applied to
+- [Original PipePipeExtractor](https://github.com/InfinityLoop1308/PipePipeExtractor/tree/$extractor), unmodified
 EOF
 
-gh release create "$tag" apks/*.apk --target "$GITHUB_SHA" \
+gh release create "$tag" apks/*.apk --target "$commit" \
   --title "PipePipe Portrait Zoom $version" --notes-file notes.md --latest

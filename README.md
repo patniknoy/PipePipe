@@ -13,7 +13,7 @@
 > - The debug build is named "PipePipe Portrait Zoom" and has its own app ID, so it installs next to the original.
 > - APK files are named `PipePipe-PortraitZoom_<original version>-zoom.<build>_<CPU type>-debug.apk`.
 >
-> The changed code is in the [`portrait-zoom` branch of PipePipeClient](https://github.com/patniknoy/PipePipeClient/tree/portrait-zoom). PipePipeExtractor is used unmodified.
+> **How it is built:** the zoom change is a [patch](.github/mod/portrait-zoom.patch) applied to the original, unmodified source code. Every day a [workflow](.github/workflows/ci.yml) looks for a new stable release of the original, applies the patch, builds it and publishes it under Releases. These automatic builds are not tested on a phone. The patched code for 5.7.1 can also be read in [PipePipeClient](https://github.com/patniknoy/PipePipeClient/tree/portrait-zoom).
 >
 > **License:** GNU GPL v3, the same as the original. See [LICENSE](LICENSE). There is no warranty. Copyright in the original code stays with the PipePipe and NewPipe authors.
 

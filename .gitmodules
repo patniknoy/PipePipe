@@ -1,7 +1,7 @@
 [submodule "PipePipeClient"]
 	path = PipePipeClient
-	url = https://github.com/patniknoy/PipePipeClient.git
-	branch = portrait-zoom
+	url = https://github.com/InfinityLoop1308/PipePipeClient.git
+	branch = dev
 [submodule "PipePipeExtractor"]
 	path = PipePipeExtractor
 	url = https://github.com/InfinityLoop1308/PipePipeExtractor.git
