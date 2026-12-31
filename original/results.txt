@@ -1,0 +1,16 @@
+Phone: 1080x2209 px, 420 dpi. Video box 65 x 37 mm. Playing: true, fullscreen: false
+Android ignores pinches while fingers are closer than 27.0 mm
+natural-diagonal                   fingers 14.3 -> 33.5 mm (x2.3)  zoom=1.00  fullscreen=false  NO ZOOM
+wide-sideways                      fingers 19.6 -> 58.8 mm (x3.0)  zoom=1.00  fullscreen=false  NO ZOOM
+close-sideways                     fingers  5.2 -> 39.2 mm (x7.5)  zoom=1.00  fullscreen=false  NO ZOOM
+small-sideways                     fingers 10.0 -> 25.0 mm (x2.5)  zoom=1.00  fullscreen=false  NO ZOOM
+up-down                            fingers  7.3 -> 25.7 mm (x3.5)  zoom=1.00  fullscreen=false  NO ZOOM
+diagonal                           fingers  9.8 -> 36.6 mm (x3.7)  zoom=1.00  fullscreen=false  NO ZOOM
+one-finger-below-video             fingers 15.0 -> 55.0 mm (x3.7)  zoom=1.00  fullscreen=true  NO ZOOM
+controls-showing                   fingers 19.6 -> 58.8 mm (x3.0)  zoom=2.14  fullscreen=true  WORKS
+Drag while zoomed: moved 270, 73 px, fullscreen true
+Double tap: zoom=1.00
+Swipe up (not zoomed): fullscreen=true
+in-fullscreen                      fingers 39.2 -> 58.8 mm (x1.5)  zoom=1.41  fullscreen=true  WORKS
+Swipe down in fullscreen: fullscreen=false
+Swipe down (not zoomed): player moved from 8 to 8 mm

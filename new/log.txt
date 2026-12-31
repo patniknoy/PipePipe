@@ -1,0 +1,21 @@
+12-31 13:30:56.803  6493  6493 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 13:30:56.835  6493  6493 I AndroidRuntime: Using default boot image
+12-31 13:30:56.849  6493  6493 I AndroidRuntime: Leaving lock profiling enabled
+12-31 13:30:57.171  6493  6493 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 13:31:24.866  6513  6541 I PINCHTEST: Phone: 1080x2209 px, 420 dpi. Video box 65 x 37 mm. Playing: true, fullscreen: false
+12-31 13:31:24.867  6513  6541 I PINCHTEST: Android ignores pinches while fingers are closer than 27.0 mm
+12-31 13:31:27.516  6513  6541 I PINCHTEST: natural-diagonal                   fingers 14.3 -> 33.5 mm (x2.3)  zoom=2.06  fullscreen=false  WORKS
+12-31 13:31:30.649  6513  6541 I PINCHTEST: wide-sideways                      fingers 19.6 -> 58.8 mm (x3.0)  zoom=2.65  fullscreen=false  WORKS
+12-31 13:31:33.715  6513  6541 I PINCHTEST: close-sideways                     fingers  5.2 -> 39.2 mm (x7.5)  zoom=4.55  fullscreen=false  WORKS
+12-31 13:31:36.849  6513  6541 I PINCHTEST: small-sideways                     fingers 10.0 -> 25.0 mm (x2.5)  zoom=2.08  fullscreen=false  WORKS
+12-31 13:31:39.916  6513  6541 I PINCHTEST: up-down                            fingers  7.3 -> 25.7 mm (x3.5)  zoom=2.62  fullscreen=false  WORKS
+12-31 13:31:42.983  6513  6541 I PINCHTEST: diagonal                           fingers  9.8 -> 36.6 mm (x3.7)  zoom=2.93  fullscreen=false  WORKS
+12-31 13:31:46.048  6513  6541 I PINCHTEST: one-finger-below-video             fingers 15.0 -> 55.0 mm (x3.7)  zoom=3.11  fullscreen=false  WORKS
+12-31 13:31:49.915  6513  6541 I PINCHTEST: controls-showing                   fingers 19.6 -> 58.8 mm (x3.0)  zoom=2.65  fullscreen=false  WORKS
+12-31 13:31:52.019  6513  6541 I PINCHTEST: Drag while zoomed: moved 270, 152 px, fullscreen false
+12-31 13:31:53.278  6513  6541 I PINCHTEST: Double tap: zoom=1.00
+12-31 13:31:58.112  6513  6541 I PINCHTEST: Swipe up (not zoomed): fullscreen=true
+12-31 13:32:00.848  6513  6541 I PINCHTEST: in-fullscreen                      fingers 39.2 -> 58.8 mm (x1.5)  zoom=1.41  fullscreen=true  WORKS
+12-31 13:32:05.712  6513  6541 I PINCHTEST: Swipe down in fullscreen: fullscreen=false
+12-31 13:32:10.246  6513  6541 I PINCHTEST: Swipe down (not zoomed): player moved from 8 to 8 mm
+12-31 13:32:11.722  6493  6493 I AndroidRuntime: VM exiting with result code 0.
