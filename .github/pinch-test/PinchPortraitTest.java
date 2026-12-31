@@ -1,6 +1,5 @@
 package org.schabi.newpipe.player;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
@@ -75,13 +74,13 @@ public final class PinchPortraitTest {
     }
 
     private void dismissDialogs() {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 10; i++) {
             final AccessibilityNodeInfo root = ui.getRootInActiveWindow();
             if (root == null) {
                 return;
             }
             boolean clicked = false;
-            for (final String id : new String[]{"android:id/button1", "android:id/button2"}) {
+            for (final String id : new String[]{"android:id/aerr_wait", "android:id/button1"}) {
                 for (final AccessibilityNodeInfo n
                         : root.findAccessibilityNodeInfosByViewId(id)) {
                     clicked |= n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
@@ -92,6 +91,22 @@ public final class PinchPortraitTest {
             }
             SystemClock.sleep(800);
         }
+    }
+
+    /** Fails instead of measuring nonsense when a popup covers the app. */
+    private void requireClear() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            dismissDialogs();
+            final Player p = player();
+            final boolean[] focused = new boolean[1];
+            inst.runOnMainSync(() -> focused[0] = p.getBinding().getRoot().hasWindowFocus());
+            if (focused[0]) {
+                return;
+            }
+            SystemClock.sleep(1500);
+        }
+        shot("covered");
+        throw new IllegalStateException("The app is covered by another window");
     }
 
     private Player player() {
@@ -146,6 +161,7 @@ public final class PinchPortraitTest {
 
     /** Points are fractions of the video box: x0,y0,x1,y1 at the start and at the end. */
     private void pinch(final String name, final double[] a, final double[] b) throws Exception {
+        requireClear();
         final long down = SystemClock.uptimeMillis();
         final int steps = 30;
         final int second = 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT;
@@ -209,7 +225,7 @@ public final class PinchPortraitTest {
     @Test
     public void pinchInPortrait() throws Exception {
         final DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-        mm = dm.densityDpi / 25.4f;
+        mm = dm.xdpi / 25.4f;
         PreferenceManager.getDefaultSharedPreferences(ctx).edit()
                 .putInt("version_code", 999999999).putInt("isFirstRun", 1)
                 .putLong("last_show_donation_time", System.currentTimeMillis())
@@ -227,14 +243,14 @@ public final class PinchPortraitTest {
         info.setAudioStreams(new ArrayList<>());
         info.setSubtitles(new ArrayList<>());
         info.setRelatedItems(new ArrayList<>());
-        info.setDuration(60);
+        info.setDuration(300);
         info.setUploaderName("Tester");
         info.setDescription(new Description("Test", Description.PLAIN_TEXT));
         info.setSupportBulletComments(false);
         InfoCache.getInstance().putInfo(6, URL, info, InfoItem.InfoType.STREAM);
         NavigationHelper.openVideoDetail(ctx, 6, URL, "Pinch test video", null, false);
 
-        final long end = SystemClock.uptimeMillis() + 60_000;
+        final long end = SystemClock.uptimeMillis() + 120_000;
         boolean playing = false;
         while (!playing && SystemClock.uptimeMillis() < end) {
             SystemClock.sleep(1500);
@@ -246,10 +262,9 @@ public final class PinchPortraitTest {
             });
             playing = now[0];
         }
-        SystemClock.sleep(4000);
-        dismissDialogs();
+        SystemClock.sleep(15000);
+        requireClear();
         shot("opened");
-        assertNotNull("player did not open", player());
         measure();
         log("Phone: %dx%d px, %d dpi. Video box %.0f x %.0f mm. Playing: %s, fullscreen: %s",
                 dm.widthPixels, dm.heightPixels, dm.densityDpi, width / mm, height / mm, playing,

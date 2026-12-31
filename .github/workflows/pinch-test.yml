@@ -29,6 +29,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: false
           script: bash .github/pinch-test/run.sh
       - name: Save the results on their own branch
