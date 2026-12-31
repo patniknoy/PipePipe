@@ -3,6 +3,8 @@
 Changes in this unofficial fork. Versions are written as `<original PipePipe version>-zoom.<fork build>`.
 Each new version needs its own section here: the build copies it into the GitHub release.
 
+⚠️ **Disclaimer: this mod was made with AI (Claude).** It is not guaranteed to work, may contain bugs, and may stop working at any time. Use it at your own risk and back up your data first.
+
 ## 5.7.1-zoom.1
 
 Based on the original PipePipe 5.7.1.

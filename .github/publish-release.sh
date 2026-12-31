@@ -19,8 +19,16 @@ awk -v heading="## $version" '
   $0 == heading { found = 1; next }
   found && /^## / { exit }
   found { print }
-' CHANGELOG.md > notes.md
-grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no section \"## $version\""; exit 1; }
+' CHANGELOG.md > changes.md
+grep -q '[^[:space:]]' changes.md || { echo "::error::CHANGELOG.md has no section \"## $version\""; exit 1; }
+
+cat > notes.md <<'EOF'
+> [!WARNING]
+> **Disclaimer: this mod was made with AI (Claude).** It is not guaranteed to work, may contain bugs, and may stop working at any time. Use it at your own risk and back up your data first.
+
+## Changelog
+EOF
+cat changes.md >> notes.md
 
 client=$(git rev-parse HEAD:PipePipeClient)
 extractor=$(git rev-parse HEAD:PipePipeExtractor)

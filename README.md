@@ -2,6 +2,8 @@
 > **This is an unofficial, modified version of [PipePipe](https://github.com/InfinityLoop1308/PipePipe).**
 > It is not made, endorsed or supported by the PipePipe developers. Please don't report problems with this version to them. The download badges and donation links below belong to the original project.
 >
+> ⚠️ **Disclaimer: this mod was made with AI (Claude).** It is not guaranteed to work, may contain bugs, and may stop working at any time. Use it at your own risk and back up your data first.
+>
 > **Version: 5.7.1-zoom.1** (based on original PipePipe **5.7.1**, build **1** of this fork)
 >
 > **Download:** [Releases of this fork](https://github.com/patniknoy/PipePipe/releases) · [Changelog](CHANGELOG.md)
