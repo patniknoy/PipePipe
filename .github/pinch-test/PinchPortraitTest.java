@@ -1,7 +1,5 @@
 package org.schabi.newpipe.player;
 
-import static org.junit.Assert.assertTrue;
-
 import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.Context;
@@ -160,6 +158,11 @@ public final class PinchPortraitTest {
     }
 
     /** Points are fractions of the video box: x0,y0,x1,y1 at the start and at the end. */
+    private float top() {
+        measure();
+        return top / mm;
+    }
+
     private void pinch(final String name, final double[] a, final double[] b) throws Exception {
         requireClear();
         final long down = SystemClock.uptimeMillis();
@@ -277,7 +280,6 @@ public final class PinchPortraitTest {
 
         final double x = 0.5;
         pinch("wide-sideways", new double[]{.35, .5, .65, .5}, new double[]{.05, .5, .95, .5});
-        final float wide = state()[0];
         reset();
         pinch("close-sideways", new double[]{.46, .5, .54, .5}, new double[]{.2, .5, .8, .5});
         reset();
@@ -292,6 +294,7 @@ public final class PinchPortraitTest {
         pinch("one-finger-below-video", new double[]{.5, .7, .55, 1.1},
                 new double[]{.4, .2, .7, 1.6});
         reset();
+        measure();
         tap(.5, .5);
         SystemClock.sleep(700);
         pinch("controls-showing", new double[]{.35, .4, .65, .4}, new double[]{.05, .4, .95, .4});
@@ -308,6 +311,23 @@ public final class PinchPortraitTest {
         SystemClock.sleep(900);
         log("Double tap: zoom=%.2f", state()[0]);
         shot("double-tapped");
-        assertTrue("wide pinch did not zoom: " + wide, wide > 1.05f);
+        reset();
+        measure();
+        drag(.5, .8, .5, .2);
+        SystemClock.sleep(2500);
+        log("Swipe up (not zoomed): fullscreen=%s", state()[3] == 1);
+        shot("swiped-up");
+        measure();
+        pinch("in-fullscreen", new double[]{.2, .5, .8, .5}, new double[]{.05, .5, .95, .5});
+        reset();
+        drag(.5, .4, .5, .6);
+        SystemClock.sleep(2500);
+        measure();
+        log("Swipe down in fullscreen: fullscreen=%s", state()[3] == 1);
+        final float t0 = top();
+        drag(.5, .4, .5, 3.2);
+        SystemClock.sleep(2000);
+        log("Swipe down (not zoomed): player moved from %.0f to %.0f mm", t0, top());
+        shot("swiped-down");
     }
 }

@@ -9,16 +9,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: git submodule update --init --depth 1 PipePipeClient PipePipeExtractor && bash .github/mod/apply.sh
+      - run: git submodule update --init --depth 1 PipePipeClient PipePipeExtractor
       - uses: actions/setup-java@v4
         with: {java-version: 25, distribution: temurin, cache: gradle}
       - name: Build app and test
         run: |
-          cd PipePipeClient
-          rm -rf app/src/androidTest/java
-          mkdir -p app/src/androidTest/java/org/schabi/newpipe/player
-          cp ../.github/pinch-test/PinchPortraitTest.java app/src/androidTest/java/org/schabi/newpipe/player/
-          ./gradlew assembleDebug assembleDebugAndroidTest -DskipFormatKtlint 2>&1 | tee ../build.txt; exit ${PIPESTATUS[0]}
+          set -o pipefail
+          mkdir apk; cp .github/mod/portrait-zoom.patch /tmp/new.patch
+          for v in old new; do
+            git -C PipePipeClient reset -q --hard && git -C PipePipeClient clean -qfd app/src
+            if [ $v = old ]; then cp .github/pinch-test/old.patch .github/mod/portrait-zoom.patch; else cp /tmp/new.patch .github/mod/portrait-zoom.patch; fi
+            bash .github/mod/apply.sh
+            cd PipePipeClient
+            rm -rf app/src/androidTest/java
+            mkdir -p app/src/androidTest/java/org/schabi/newpipe/player
+            cp ../.github/pinch-test/PinchPortraitTest.java app/src/androidTest/java/org/schabi/newpipe/player/
+            ./gradlew assembleDebug assembleDebugAndroidTest -DskipFormatKtlint 2>&1 | tee -a ../build.txt
+            cd ..
+            cp PipePipeClient/app/build/outputs/apk/debug/*x86_64*.apk apk/$v.apk
+            cp PipePipeClient/app/build/outputs/apk/androidTest/debug/*.apk apk/$v-test.apk
+          done
       - name: Allow the emulator to use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
