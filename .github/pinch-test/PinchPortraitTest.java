@@ -192,7 +192,7 @@ public final class PinchPortraitTest {
         final float[] r = state();
         final double d0 = Math.hypot((a[2] - a[0]) * width, (a[3] - a[1]) * height) / mm;
         final double d1 = Math.hypot((b[2] - b[0]) * width, (b[3] - b[1]) * height) / mm;
-        log("%-34s fingers %4.1f -> %4.1f mm (x%.1f)  zoom=%.2f  %s", name, d0, d1, d1 / d0, r[0],
+        log("%-34s fingers %4.1f -> %4.1f mm (x%.1f)  zoom=%.2f  fullscreen=%s  %s", name, d0, d1, d1 / d0, r[0], r[3] == 1,
                 r[0] > 1.05 ? "WORKS" : "NO ZOOM");
         shot(name);
     }
@@ -279,6 +279,9 @@ public final class PinchPortraitTest {
         }
 
         final double x = 0.5;
+        pinch("natural-diagonal", new double[]{.42, .65, .56, .35},
+                new double[]{.3, .85, .66, .2});
+        reset();
         pinch("wide-sideways", new double[]{.35, .5, .65, .5}, new double[]{.05, .5, .95, .5});
         reset();
         pinch("close-sideways", new double[]{.46, .5, .54, .5}, new double[]{.2, .5, .8, .5});
@@ -325,8 +328,9 @@ public final class PinchPortraitTest {
         measure();
         log("Swipe down in fullscreen: fullscreen=%s", state()[3] == 1);
         final float t0 = top();
-        drag(.5, .4, .5, 3.2);
-        SystemClock.sleep(2000);
+        shot("before-minimise");
+        drag(.5, .3, .5, 4.2);
+        SystemClock.sleep(2500);
         log("Swipe down (not zoomed): player moved from %.0f to %.0f mm", t0, top());
         shot("swiped-down");
     }

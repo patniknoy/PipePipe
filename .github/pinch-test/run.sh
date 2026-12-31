@@ -5,7 +5,7 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 60
-for v in old new; do
+for v in original new; do
   adb install -g -t apk/$v.apk && adb install -g -t apk/$v-test.apk
   mkdir -p results/$v
   adb logcat -c

@@ -15,11 +15,10 @@ jobs:
       - name: Build app and test
         run: |
           set -o pipefail
-          mkdir apk; cp .github/mod/portrait-zoom.patch /tmp/new.patch
-          for v in old new; do
+          mkdir apk
+          for v in original new; do
             git -C PipePipeClient reset -q --hard && git -C PipePipeClient clean -qfd app/src
-            if [ $v = old ]; then cp .github/pinch-test/old.patch .github/mod/portrait-zoom.patch; else cp /tmp/new.patch .github/mod/portrait-zoom.patch; fi
-            bash .github/mod/apply.sh
+            if [ $v = original ]; then python3 .github/mod/gradle_edits.py PipePipeClient/app/build.gradle "$(cat .github/mod/UPSTREAM_VERSION)" 0; else bash .github/mod/apply.sh; fi
             cd PipePipeClient
             rm -rf app/src/androidTest/java
             mkdir -p app/src/androidTest/java/org/schabi/newpipe/player
