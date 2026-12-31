@@ -239,8 +239,12 @@ public final class PinchPortraitTest {
         while (!playing && SystemClock.uptimeMillis() < end) {
             SystemClock.sleep(1500);
             dismissDialogs();
-            final Player p = player();
-            playing = p != null && p.isPlaying();
+            final boolean[] now = new boolean[1];
+            inst.runOnMainSync(() -> {
+                final Player p = PlayerHolder.getInstance().getPlayer();
+                now[0] = p != null && p.isPlaying();
+            });
+            playing = now[0];
         }
         SystemClock.sleep(4000);
         dismissDialogs();
